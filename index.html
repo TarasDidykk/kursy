@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курси для вчителів</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE: чітка, дружня, як навігація в метро: завжди видно, де ти і що далі
+   IDEA: курс — це лінія метро; модулі — станції, тест — турнікет на наступну станцію
+   PICTURE: велика схема лінії з шістьма станціями, що зафарбовуються по мірі проходження
+   COLOUR and TYPE: білий фон, чорний текст, червона лінія; Onest у всіх ролях
+   LAYOUT: схема лінії вгорі, під нею один спокійний стовпець модуля з тестом наприкінці */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#14161a,#eef0f2);--muted:light-dark(#5d6470,#a4abb6);
+ --line:light-dark(#e5322d,#ff5a4f);--rail:light-dark(#d9dce1,#2c3138);--soft:light-dark(#f3f4f6,#191c20);
+ --card:light-dark(#ffffff,#15181b);--ok:light-dark(#16824a,#4fd18b);--okbg:light-dark(#e7f6ee,#143524);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#3a1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Onest",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(5vw,16px)}
+
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding-block:18px}
+.brand{font-weight:800;font-size:17px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;border-radius:50%;border:4px solid var(--line);display:inline-block}
+.who{font-size:14px;color:var(--muted)}
+
+/* Схема лінії */
+.map{padding-block:18px 26px;border-bottom:1px solid var(--rail)}
+.map h1{font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+.map .sub{color:var(--muted);margin:0 0 26px;max-width:60ch}
+.route{list-style:none;margin:0;padding:0 0 4px;display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));position:relative;overflow-x:auto}
+.route li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:4px}
+.route li::before{content:"";position:absolute;top:17px;left:0;right:0;height:8px;background:var(--rail)}
+.route li:first-child::before{left:50%}.route li:last-child::before{right:50%}
+.route li.lit::before{background:var(--line)}
+.route li.half::before{background:linear-gradient(90deg,var(--line) 50%,var(--rail) 50%)}
+.st{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;background:var(--bg);border:6px solid var(--rail);display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:12px}
+.st.open{border-color:var(--line)}
+.st.done{border-color:var(--line);background:var(--line);color:#fff}
+.st.here{box-shadow:0 0 0 6px color-mix(in srgb,var(--line) 25%,transparent)}
+.route .nm{font-size:13.5px;line-height:1.25;font-weight:600;max-width:12ch}
+.route .nm small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.route a.st[aria-disabled="true"]{cursor:not-allowed}
+
+/* Контент */
+main{padding-block:34px 60px}
+main:focus,main:focus-visible{outline:none}
+.col{max-width:760px}
+.kicker{font-size:14px;font-weight:600;color:var(--line);margin:0 0 6px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.08;margin:0 0 12px;font-weight:800;text-wrap:balance;letter-spacing:-.015em}
+h3{font-size:20px;margin:34px 0 12px;font-weight:800}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--muted)}
+.video{margin:22px 0 6px;border-radius:14px;overflow:hidden;background:var(--soft);aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;text-align:center;padding:20px}
+.video iframe{width:100%;height:100%;border:0}
+.video a{font-weight:600}
+.video span{color:var(--muted);font-size:15px}
+.vplay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;background:#16181d;color:#fff!important;text-decoration:none;font-weight:600}
+.vplay i{width:76px;height:54px;border-radius:14px;background:#e5322d;display:grid;place-items:center;transition:transform .15s}
+.vplay i::after{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+.vplay:hover i{transform:scale(1.08)}
+.vplay em{font-style:normal;font-weight:400;color:#aab0bb;font-size:14px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center}
+.tip{background:var(--soft);border-radius:12px;padding:14px 18px;margin:24px 0}
+.prompt{background:var(--soft);border-radius:12px;padding:16px 18px}
+.prompt pre{white-space:pre-wrap;margin:0 0 12px;font:16px/1.55 "Onest",sans-serif}
+.task{border:2px solid var(--ink);border-radius:14px;padding:18px 20px}
+.task ul{margin:6px 0 14px;padding-left:20px}
+.check{display:flex;gap:12px;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--line)}
+.btn{font:600 16px "Onest",sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 20px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--line);border-color:var(--line);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+
+/* Тест */
+.quiz{margin-top:10px}
+.quiz.locked{opacity:.5;pointer-events:none}
+.q{border-top:1px solid var(--rail);padding-block:18px}
+.q legend{font-weight:600;margin-bottom:10px;padding:0;font-size:17px}
+.q fieldset{border:0;margin:0;padding:0}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;border:1.5px solid transparent}
+.opt:hover{background:var(--soft)}
+.opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--line);flex:none}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.result{border-radius:14px;padding:18px 20px;margin-top:20px;font-weight:600}
+.result.ok{background:var(--okbg);color:var(--ok)}
+.result.no{background:var(--badbg);color:var(--bad)}
+.result p{margin:4px 0 0;font-weight:400;color:var(--ink)}
+
+/* Реєстрація */
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.facts{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.facts li{display:grid;grid-template-columns:110px 1fr;gap:12px;border-bottom:1px solid var(--rail);padding-bottom:10px}
+.facts b{font-weight:600}
+form.reg{background:var(--soft);border-radius:16px;padding:22px;display:grid;gap:14px}
+form.reg h3{margin:0}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+label.f input{font:16px "Onest",sans-serif;padding:12px 14px;border-radius:10px;border:1.5px solid var(--rail);background:var(--card);color:var(--ink);min-height:48px}
+label.f input:focus{border-color:var(--ink);outline:none}
+.small{font-size:14px;color:var(--muted)}
+.err{color:var(--bad);font-size:14px;font-weight:600}
+
+.cert{border:2px solid var(--line);border-radius:16px;padding:24px;text-align:center;margin:20px 0}
+.cert .code{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:.06em;color:var(--line)}
+footer{border-top:1px solid var(--rail);padding-block:20px 30px;font-size:14px;color:var(--muted)}
+
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:repeat(7,92px)}}
+@media(prefers-reduced-motion:no-preference){.st.done{transition:background .3s,border-color .3s}}
+
+[hidden]{display:none!important}
+/* Каталог: кожен курс — окрема лінія */
+.lines{display:grid;gap:18px;margin-top:8px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;border:1.5px solid var(--rail);border-radius:16px;padding:20px 22px;background:var(--card);position:relative}
+.ln.soon{border-style:dashed}
+.ln h3{margin:0 0 4px;font-size:clamp(19px,2.2vw,23px);line-height:1.2}
+.ln p{margin:0;color:var(--muted);font-size:15.5px;max-width:60ch}
+.ln .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:10px}
+.ln .meta b{color:var(--ink);font-weight:600}
+.ln .track{grid-column:1/-1;display:flex;align-items:center;gap:0;margin-top:4px}
+.ln .track i{flex:1;height:6px;background:var(--lc)}
+.ln .track s{flex:none;width:16px;height:16px;border-radius:50%;border:4px solid var(--lc);background:var(--bg)}
+.ln .track s.d{background:var(--lc)}
+.ln.soon .track i{background:repeating-linear-gradient(90deg,var(--rail) 0 10px,transparent 10px 16px)}
+.ln.soon .track s{border-color:var(--rail)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);margin-bottom:8px}
+.tag.on{background:color-mix(in srgb,var(--lc) 14%,transparent);color:var(--lc)}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--muted)}
+.mine{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+@media(max-width:640px){.ln{grid-template-columns:minmax(0,1fr)}}
+
+
+/* ===== Телефони ===== */
+.routecap{display:none}
+.vidhelp{margin:8px 0 0}
+.vidhelp a{font-weight:600}
+@media(max-width:640px){
+  body{font-size:16px}
+  header.top{padding-block:12px}
+  .brand{font-size:15px}
+  .who{width:100%;font-size:13px}
+  .map{padding-block:6px 16px}
+  .map h1{font-size:clamp(24px,7vw,30px);margin-bottom:4px}
+  .map .sub{font-size:14px;margin-bottom:16px}
+  body.in-course .map .sub{display:none}
+  .route{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));overflow:visible}
+  .route li{gap:0}
+  .route li::before{top:12px;height:6px}
+  .st{width:30px;height:30px;border-width:5px;font-size:11px}
+  .route .nm{display:none}
+  .routecap{display:block;margin:12px 0 0;font-size:14.5px;font-weight:600}
+  .routecap span{color:var(--muted);font-weight:400}
+  main{padding-block:22px 40px}
+  h2{font-size:24px}
+  h3{font-size:18px;margin-top:28px}
+  .lead{font-size:17px}
+  .video{border-radius:10px;margin-inline:calc(-1 * max(5vw,16px));border-radius:0;width:auto;max-width:none}
+  .row .btn,.reg .btn,.ln .btn{width:100%;justify-content:center}
+  .facts li{grid-template-columns:96px 1fr;font-size:15px}
+  form.reg{padding:18px}
+  .task{padding:16px}
+  .q legend{font-size:16px}
+  .opt{padding:12px 10px;min-height:48px;align-items:center}
+  .opt input{margin-top:0}
+  .tip,.prompt{padding:14px}
+  .cert{padding:18px}
+  .ln{padding:16px}
+  .crumb{font-size:13px}
+  .grid2>form.reg{order:-1}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#catalog"><i></i>Курси підвищення кваліфікації</a>
+  <span class="who" id="who"></span>
+</header>
+
+<section class="wrap map">
+  <h1 id="mapTitle">Курси для вчителів</h1>
+  <p class="sub" id="mapSub"></p>
+  <ol class="route" id="route" aria-label="Маршрут курсу"></ol>
+  <p class="routecap" id="routeCap" hidden></p>
+</section>
+
+<main class="wrap" id="view" tabindex="-1"></main>
+
+<footer class="wrap">ФОП Дідик Тарас Володимирович · <span id="mail"></span></footer>
+
+<script>
+{
+/* ===== НАЛАШТУВАННЯ ===== */
+const CONFIG = {
+  sheetUrl: "https://script.google.com/macros/s/AKfycbzeKtH6uZwFpmeTCMLZ5i2u1TO6WvZSTEjGj5EzFSCAikT4OEiZE6Gtc30VEQLZZ3xkgQ/exec",
+  email: "tarasdidyk28@gmail.com",
+  pass: 0.7
+};
+/* ======================== */
+
+const M1 = [
+ {id:"m1", video:"https://www.youtube.com/watch?v=YdEYMPvkjBU", short:"Wordwall і LearningApps", h:"3 год", title:"Інтерактивні вправи: Wordwall і LearningApps",
+  lead:"Створіть дві вправи до теми свого уроку. Учням достатньо посилання, без реєстрації.",
+  steps:[["Зареєструйтеся на wordwall.net","Увійдіть через Google. Безкоштовний план дозволяє зберігати до 3 власних вправ, для курсу цього достатньо."],
+   ["Створіть активність","«Створити активність» → шаблон «Вікторина», «Знайди пару» або «Групування»."],
+   ["Заповніть вміст","6–10 питань або пар. Для молодших класів додайте картинки."],
+   ["Поділіться","«Поділитися» → «Встановити завдання», щоб бачити результати кожного учня, або «Опублікувати» для простого посилання."],
+   ["Зробіть вправу в LearningApps","learningapps.org → «Створити вправу» → шаблон → «Зберегти вправу» → скопіюйте посилання."]],
+  tip:"На сторінці готової вправи Wordwall можна змінити шаблон: той самий вміст стане кросвордом чи грою на швидкість.",
+  task:["Одна вправа у Wordwall і одна у LearningApps до теми вашого уроку.","Обидві відкриваються за посиланням без входу в акаунт."]},
+ {id:"m2", video:"https://www.youtube.com/watch?v=OKjivtPOcTs", short:"Canva", h:"2,5 год", title:"Візуальні матеріали в Canva",
+  lead:"Презентація або робочий аркуш із готового шаблону за 20 хвилин.",
+  steps:[["Отримайте Canva для освіти","canva.com/education → підтвердьте статус вчителя. Це безкоштовно відкриває Pro-можливості."],
+   ["Знайдіть шаблон","У пошуку: «презентація урок», «робочий аркуш», «worksheet»."],
+   ["Замініть вміст","Свій текст, фото, кольори. Один шрифт для заголовків і один для тексту."],
+   ["Поділіться або роздрукуйте","«Поділитися» → посилання для перегляду, або «Завантажити» → PDF для друку."]],
+  tip:"Шрифт на слайді не менше 24 пт. Якщо текст не вміщається, розбийте слайд на два.",
+  task:["Презентація на 6–10 слайдів або робочий аркуш А4 до теми уроку."]},
+ {id:"m3", video:"https://www.youtube.com/watch?v=YyiXr5_nEQQ", short:"Google Forms", h:"2,5 год", title:"Тести та опитування в Google Forms",
+  lead:"Тест, який сам перевіряє відповіді й пояснює учню помилки.",
+  steps:[["Створіть форму","forms.google.com → «Порожня форма»."],
+   ["Увімкніть режим тесту","«Налаштування» → «Зробити тестом». У питань з’явиться «Ключ відповідей»."],
+   ["Додайте бали й відгуки","У ключі відповідей: правильна відповідь, бали, «Додати відгук» з поясненням."],
+   ["Збирайте мінімум даних","Лише ім’я та клас. Не просіть зайвих особистих даних учнів."],
+   ["Аналізуйте","«Відповіді» → «Підсумок» показує питання, на яких помиляються найчастіше."]],
+  tip:"Питання, на якому помилилася більшість класу, — найкращий початок наступного уроку.",
+  task:["Тест на 8–10 питань з автоперевіркою, мінімум 2 питання з відгуком-поясненням."]},
+ {id:"m4", video:"https://www.youtube.com/watch?v=9Gi-rA20Wn4", short:"Genially", h:"2,5 год", title:"Інтерактивні презентації та квести в Genially",
+  lead:"Урок-гра: наступний крок квесту відкривається лише після правильної відповіді.",
+  steps:[["Увійдіть на genially.com","Реєстрація через Google, роль «Вчитель»."],
+   ["Оберіть ігровий шаблон","Розділ гейміфікації → квест або escape room на 3–5 кроків."],
+   ["Налаштуйте переходи","Правильна відповідь веде кнопкою на наступну сторінку, неправильна — на сторінку «Спробуй ще»."],
+   ["Пройдіть сам(а)","Перевірте всі кнопки від початку до кінця, потім «Поділитися» → посилання."]],
+  tip:"Квест на 3 кроки, який учні встигнуть пройти за 7–10 хвилин, працює краще за довгий.",
+  task:["Квест мінімум з 3 кроків або інтерактивна презентація з прихованими підказками."]},
+ {id:"m5", video:"https://www.youtube.com/watch?v=CMsIT9wFLDY", short:"ШІ-помічники", h:"3 год", title:"ШІ-помічники для вчителя",
+  lead:"ШІ складе чернетку завдань і критеріїв. Ваша робота — перевірити і довести до ладу.",
+  steps:[["Пишіть конкретно","Роль + клас і предмет + тема + що потрібно + формат + обмеження."],
+   ["Просіть рівні складності","Завдання на відтворення, застосування і творчі."],
+   ["Перевіряйте факти","ШІ впевнено помиляється в датах, числах і правилах. Звіряйте з підручником."],
+   ["Захищайте учнів","Не вводьте прізвищ, оцінок чи інших особистих даних дітей."],
+   ["Домовтеся з класом","Коли ШІ можна використовувати і як про це повідомляти. Це частина академічної доброчесності."]],
+  prompt:"Ти досвідчений вчитель. Я вчитель [предмет] у [клас] класі.\nТема уроку: [тема].\nСтвори 6 завдань: 2 на відтворення, 2 на застосування, 2 творчі.\nДо кожного — правильну відповідь.\nПотім склади критерії оцінювання за 12-бальною шкалою у вигляді таблиці.\nСпершу постав мені 3 уточнювальні питання.",
+  tip:"Відповідальність за матеріал, створений з ШІ, завжди лишається на вчителеві.",
+  task:["6 завдань трьох рівнів і критерії оцінювання, створені з ШІ та відредаговані вами."]},
+ {id:"m6", video:"https://www.youtube.com/watch?v=tCJwQr_Dbmo", short:"Підсумок", h:"1,5 год", title:"Урок з цифровими інструментами",
+  lead:"Зберіть створене в один урок і пройдіть підсумковий тест.",
+  steps:[["Оберіть урок","Тему, до якої вже є ваші матеріали з модулів 1–5."],
+   ["Розставте інструменти","Актуалізація — вправа Wordwall; новий матеріал — Canva чи Genially; закріплення — квест; перевірка — Google Forms."],
+   ["Не перевантажуйте","Двох-трьох інструментів на урок достатньо, якщо кожен служить меті етапу."]],
+  tip:"Після тесту ви отримаєте код завершення. Сертифікат видається через платформу «Вектор».",
+  task:["План уроку з 2–3 цифровими інструментами, створеними на курсі."]}
+];
+
+/* Питання: [текст, [варіанти], індекс правильного] */
+const Q1 = {
+ m1:[["Що потрібно учню, щоб пройти вправу Wordwall за посиланням?",["Лише посилання","Обов’язковий акаунт Wordwall","Встановлений застосунок","Код від учителя і пароль"],0],
+  ["Яка дія у Wordwall дає змогу бачити результати кожного учня?",["«Опублікувати»","«Встановити завдання»","«Друк»","«Вбудувати»"],1],
+  ["Скільки власних вправ можна зберегти на безкоштовному плані Wordwall?",["1","3","50","Необмежено"],1],
+  ["Як у Wordwall перетворити вікторину на іншу гру з тим самим вмістом?",["Створити все заново","Змінити шаблон на сторінці активності","Купити Pro","Експортувати в PDF"],1],
+  ["Для чого шаблон «Знайди пару» в LearningApps?",["Для встановлення відповідностей","Для відеоуроку","Для анкети батьків","Для журналу оцінок"],0],
+  ["Як дати учням вправу з LearningApps?",["Надіслати файл .exe","Скопіювати посилання після збереження вправи","Роздрукувати QR-код батькам","Ніяк, вона лише для вчителя"],1],
+  ["Коли доречна коротка вправа-вікторина?",["Для швидкої перевірки на початку або в кінці уроку","Лише замість контрольної","Лише на канікулах","Ніколи на уроці"],0],
+  ["DigCompEdu — це…",["Назва застосунку","Європейська рамка цифрової компетентності педагогів","Український підручник","Шаблон Wordwall"],1]],
+ m2:[["Як вчителю безкоштовно отримати Pro-можливості Canva?",["Через Canva для освіти після підтвердження статусу вчителя","Лише за оплатою","Через пробний місяць","Ніяк"],0],
+  ["Мінімальний рекомендований розмір шрифту на слайді за курсом:",["10 пт","14 пт","24 пт","72 пт"],2],
+  ["У якому форматі завантажити робочий аркуш для друку?",["PDF","MP4","GIF","TXT"],0],
+  ["Скільки шрифтів радять використовувати в одному матеріалі?",["Один для заголовків і один для тексту","Що більше, то краще","По шрифту на кожен слайд","Лише рукописні"],0],
+  ["Що робити, якщо текст не вміщується на слайді?",["Зменшити шрифт до 10 пт","Розбити слайд на два","Прибрати заголовок","Залишити як є"],1],
+  ["Як поділитися презентацією, щоб її не змінили?",["Дати посилання для редагування","Дати посилання лише для перегляду","Надіслати пароль від акаунта","Ніяк"],1],
+  ["Які зображення безпечно використовувати в навчальному матеріалі?",["Будь-які з інтернету","З бібліотеки Canva або з відкритою ліцензією","Лише з соцмереж учнів","Скриншоти чужих підручників"],1],
+  ["Що дає вчителю клас у Canva для освіти?",["Давати учням завдання і працювати спільно","Ставити оцінки в державний журнал","Друкувати безкоштовно","Нічого"],0]],
+ m3:[["Як увімкнути автоматичну перевірку в Google Forms?",["«Налаштування» → «Зробити тестом»","Вставити формулу","Увімкнути темну тему","Це неможливо"],0],
+  ["Де вказують правильну відповідь у питанні тесту?",["У «Ключі відповідей»","У назві форми","В описі форми","У налаштуваннях теми"],0],
+  ["Як пояснити учню його помилку автоматично?",["Додати відгук до відповіді","Надіслати лист вручну","Змінити колір форми","Ніяк"],0],
+  ["Де побачити, на яких питаннях найчастіше помиляються?",["«Відповіді» → «Підсумок»","«Налаштування» → «Презентація»","У кошику","У назві файлу"],0],
+  ["Як отримати всі відповіді в одній таблиці?",["Переглянути відповіді в Google Таблицях","Переписати вручну","Зробити скриншот","Роздрукувати форму"],0],
+  ["Які дані учнів варто збирати в тесті?",["Лише необхідні: ім’я та клас","Адресу і телефон","Дані батьків","Що більше, то краще"],0],
+  ["Формувальне оцінювання — це…",["Оцінювання для навчання: зворотний зв’язок, щоб учень покращив результат","Лише річна оцінка","Покарання за помилки","Оцінювання форми зошита"],0],
+  ["Що потрібно, щоб обмежити тест однією відповіддю на людину?",["Вхід учнів в акаунт Google","Платна версія","Друкований бланк","Нічого, це за замовчуванням"],0]],
+ m4:[["Де в Genially шукати шаблони для квестів?",["Серед ігрових шаблонів (гейміфікація, escape room)","Лише в резюме","У відео-редакторі","Їх немає"],0],
+  ["Як зробити, щоб квест рухався далі лише після правильної відповіді?",["Правильна відповідь веде на наступну сторінку, неправильна — на «Спробуй ще»","Сховати всі кнопки","Поставити таймер","Це робить вчитель вручну"],0],
+  ["Оптимальна довжина квесту для одного уроку за курсом:",["3–5 кроків, 7–10 хвилин","30 кроків","На весь урок і домашнє","1 крок"],0],
+  ["Що зробити перед тим, як дати квест учням?",["Пройти його самому від початку до кінця","Нічого","Видалити підказки","Змінити мову інтерфейсу"],0],
+  ["Як поділитися матеріалом Genially з учнями?",["«Поділитися» → посилання","Лише через флешку","Надіслати логін і пароль","Ніяк"],0],
+  ["Чи потрібна учням реєстрація, щоб переглянути квест за посиланням?",["Ні","Так, обов’язково","Так, і оплата","Лише на телефоні"],0],
+  ["Головний принцип уроку-гри:",["Гра служить навчальній меті","Головне — розважити","Гра замінює пояснення повністю","Без правил"],0],
+  ["Інтерактивне «вікно» в Genially — це…",["Додатковий вміст, що відкривається після натискання","Вкладка браузера","Рамка навколо слайда","Реклама"],0]],
+ m5:[["Що найбільше покращує запит до ШІ?",["Конкретика: роль, клас, тема, формат, обмеження","Короткий запит з одного слова","Великі літери","Емодзі"],0],
+  ["Що не можна вводити в ШІ-помічник?",["Прізвища, оцінки й особисті дані учнів","Тему уроку","Клас","Назву предмета"],0],
+  ["ШІ назвав дату історичної події. Що робити?",["Перевірити за надійним джерелом","Одразу дати учням","Попросити ШІ повторити","Нічого"],0],
+  ["Як отримати від ШІ точніший результат?",["Попросити його спершу поставити уточнювальні питання","Писати якомога коротше","Змінити шрифт","Використовувати лише англійську"],0],
+  ["«Галюцинація» ШІ — це…",["Впевнена, але вигадана або хибна інформація","Помилка інтернету","Реклама в чаті","Збій комп’ютера"],0],
+  ["Які три рівні завдань ми просили в шаблоні запиту?",["Відтворення, застосування, творчі","Легкі, нудні, складні","Усні, письмові, домашні","Лише тестові"],0],
+  ["Хто відповідає за навчальний матеріал, створений з ШІ?",["Вчитель","Розробник ШІ","Учні","Ніхто"],0],
+  ["Як підтримати академічну доброчесність щодо ШІ в класі?",["Домовитися з учнями про правила і зазначення використання ШІ","Повністю ігнорувати тему","Дозволити все без правил","Заборонити комп’ютери"],0]]
+};
+
+/* ===== КУРСИ =====
+   Щоб додати курс: скопіюйте об’єкт курсу, дайте новий id (латиниця, дефіси),
+   колір лінії, модулі (як M1) і питання (як Q1), status:"open". */
+const COURSES = [
+  { id:"tsyfrovi", title:"Цифрові інструменти вчителя", color:"#e5322d", hours:15, ects:"0,5", price:250,
+    desc:"Інтерактивні вправи, тести, презентації й квести у Wordwall, LearningApps, Canva, Google Forms, Genially та ШІ-помічниках.",
+    status:"open", finalCount:20, modules:M1, questions:Q1 },
+  { id:"shi", title:"ШІ у роботі вчителя: від плану уроку до оцінювання", color:"#2f6fe4", hours:15, ects:"0,5", price:250,
+    desc:"Як готувати плани, завдання різних рівнів і критерії оцінювання з ChatGPT, Gemini та Claude, перевіряти факти й дотримуватися доброчесності.",
+    status:"soon", modules:[], questions:{} },
+  { id:"igry", title:"Навчальні ігри без коду в GDevelop", color:"#1c9a6c", hours:30, ects:"1", price:400,
+    desc:"Створюємо прості навчальні ігри для свого предмета: вікторини, платформери, лабіринти. Без досвіду програмування.",
+    status:"soon", modules:[], questions:{} }
+];
+/* ================== */
+
+let S = {user:null, c:{}};
+try{ const raw=localStorage.getItem("ngp-state"); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
+let PREVIEW=false; try{ PREVIEW=localStorage.getItem("ngp-preview")==="1"; }catch(e){}
+const save=()=>{ try{localStorage.setItem("ngp-state",JSON.stringify(S))}catch(e){} };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const st=id=>(S.c[id]=S.c[id]||{task:{},passed:{},final:null,code:null});
+const cById=id=>COURSES.find(c=>c.id===id);
+
+function send(event, course, extra){
+  if(PREVIEW||!CONFIG.sheetUrl||!S.user) return;
+  const body=JSON.stringify(Object.assign({event, course:course?course.title:"", name:S.user.name, email:S.user.email, school:S.user.school}, extra||{}));
+  try{ fetch(CONFIG.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).catch(()=>{}); }catch(e){}
+}
+
+const last=c=>c.modules.length-1;
+const isDone=(c,i)=>{const s=st(c.id); return i<last(c) ? !!s.passed[c.modules[i].id] : s.final!==null && s.final>=CONFIG.pass;};
+const unlocked=(c,i)=> PREVIEW || (!!S.user && (i===0 || isDone(c,i-1)));
+const nextId=c=>{ for(let i=0;i<c.modules.length;i++) if(!isDone(c,i)) return c.id+"-"+c.modules[i].id; return c.id+"-done"; };
+const doneCount=c=>c.modules.filter((m,i)=>isDone(c,i)).length;
+
+function setLineColor(c){ document.documentElement.style.setProperty("--line", c?c.color:""); if(!c) document.documentElement.style.removeProperty("--line"); }
+
+function renderRoute(c,curMod){
+  const r=document.getElementById("route");
+  if(!c){ r.hidden=true; document.getElementById("routeCap").hidden=true; return; }
+  r.hidden=false;
+  const items=[{id:"start",short:"Старт",h:"реєстрація"}].concat(c.modules);
+  r.style.setProperty("--n",items.length);
+  const cap=document.getElementById("routeCap");
+  const ci=c.modules.findIndex(m=>m.id===curMod);
+  cap.hidden=false;
+  cap.innerHTML = ci>=0 ? `Модуль ${ci+1} з ${c.modules.length}: ${esc(c.modules[ci].short)} <span>· пройдено ${doneCount(c)}</span>`
+    : curMod==="done" ? `Курс завершено <span>· ${c.modules.length} з ${c.modules.length}</span>` : `${c.modules.length} модулів <span>· пройдено ${doneCount(c)}</span>`;
+  r.innerHTML=items.map((m,k)=>{
+    const i=k-1;
+    const done = k===0 ? !!S.user : isDone(c,i);
+    const open = k===0 ? true : unlocked(c,i);
+    const nextDone = k<items.length-1 ? isDone(c,k) : true;
+    const cls = done ? (nextDone ? "lit" : "half") : "";
+    const href = k===0 ? "#"+c.id : "#"+c.id+"-"+m.id;
+    const here = (k===0 && curMod==="start") || m.id===curMod;
+    return `<li class="${cls}"><a class="st ${done?"done":open?"open":""} ${here?"here":""}" href="${open?href:"#"+c.id}" ${open?"":'aria-disabled="true" title="Відкриється після тесту попереднього модуля"'} aria-label="${esc(m.short)}">${done||k===0?"":k}</a><span class="nm">${esc(m.short)}<small>${esc(m.h)}</small></span></li>`;
+  }).join("");
+}
+
+function header(c){
+  document.getElementById("mapTitle").textContent = c ? c.title : "Курси для вчителів";
+  document.getElementById("mapSub").textContent = c
+    ? `Курс підвищення кваліфікації · ${c.hours} годин / ${c.ects} кредиту ЄКТС · сертифікат реєструється на платформі «Вектор»`
+    : "Короткі практичні курси підвищення кваліфікації. Онлайн, у власному темпі, з тестами і сертифікатом на платформі «Вектор».";
+  document.getElementById("who").textContent = S.user ? S.user.name : "";
+}
+
+function catalogView(){
+  const mine = S.user ? COURSES.filter(c=>c.status==="open" && doneCount(c)>0) : [];
+  return `<div class="col" style="max-width:none">
+    ${mine.length?`<p class="kicker">Ваші курси</p><div class="mine">${mine.map(c=>`<a class="btn ghost" href="#${nextId(c)}">${esc(c.title)} · ${doneCount(c)} з ${c.modules.length}</a>`).join("")}</div><h3>Усі курси</h3>`:`<p class="kicker">Каталог</p>`}
+    <div class="lines">${COURSES.map(c=>{
+      const n = c.modules.length||5, d = c.status==="open"?doneCount(c):0;
+      const track = Array.from({length:n},(_,k)=>`<s class="${k<d?"d":""}"></s>`).join("<i></i>");
+      return `<article class="ln ${c.status==="soon"?"soon":""}" style="--lc:${c.color}">
+        <div>
+          <span class="tag ${c.status==="open"?"on":""}">${c.status==="open"?"Набір відкрито":"Незабаром"}</span>
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.desc)}</p>
+          <div class="meta"><span><b>${c.hours} год</b> / ${c.ects} ЄКТС</span><span><b>${c.price} грн</b></span><span>онлайн, у власному темпі</span></div>
+        </div>
+        <div>${c.status==="open"?`<a class="btn" style="background:${c.color};border-color:${c.color};color:#fff" href="#${c.id}">${d?"Продовжити":"Детальніше"}</a>`:`<span class="small">Готується</span>`}</div>
+        <div class="track" aria-hidden="true"><i style="flex:.4"></i>${track}<i style="flex:.4"></i></div>
+      </article>`}).join("")}</div>
+  </div>`;
+}
+
+function startView(c){
+  const passedN=doneCount(c);
+  const reg = S.user ? `
+    <div style="background:var(--soft);border-radius:16px;padding:22px">
+      <h3 style="margin-top:0">Ви зареєстровані</h3>
+      <p><b>${esc(S.user.name)}</b><br><span class="small">${esc(S.user.email)} · ${esc(S.user.school)}</span></p>
+      <p class="small">Пройдено модулів: ${passedN} з ${c.modules.length}</p>
+      <div class="row"><a class="btn red" href="#${nextId(c)}">${passedN?"Продовжити":"Почати модуль 1"}</a></div>
+      <p class="small" style="margin-top:14px">Не ви? <button type="button" id="logout" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Змінити дані</button></p>
+    </div>` : `
+    <form class="reg" id="regForm" novalidate>
+      <h3>Реєстрація</h3>
+      <label class="f" for="fName">Прізвище, ім’я, по батькові<input id="fName" autocomplete="name" required placeholder="Як у сертифікаті"></label>
+      <label class="f" for="fEmail">Email, вказаний на «Векторі»<input id="fEmail" type="email" autocomplete="email" required></label>
+      <label class="f" for="fSchool">Заклад освіти<input id="fSchool" required placeholder="Назва закладу, населений пункт"></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="btn red" type="submit">Почати навчання</button>
+      <p class="small">Реєструєтеся один раз для всіх курсів. Дані потрібні для сертифіката й не передаються третім особам.</p>
+    </form>`;
+  return `<p class="crumb"><a href="#catalog">Усі курси</a> / ${esc(c.title)}</p>
+  <div class="grid2">
+    <div class="col">
+      <p class="kicker">Як проходить навчання</p>
+      <h2>Відео, завдання, тест — і наступна станція</h2>
+      <p class="lead">${esc(c.desc)}</p>
+      <ul class="facts">
+        <li><b>Обсяг</b><span>${c.hours} годин / ${c.ects} кредиту ЄКТС</span></li>
+        <li><b>Вартість</b><span>${c.price} грн, оплата через платформу «Вектор»</span></li>
+        <li><b>Формат</b><span>Повністю онлайн, без розкладу і зустрічей</span></li>
+        <li><b>Тести</b><span>8 питань після кожного модуля, підсумковий тест на ${c.finalCount} питань. Прохідний бал ${Math.round(CONFIG.pass*100)}%, спроб скільки завгодно</span></li>
+        <li><b>Сертифікат</b><span>Після підсумкового тесту, реєструється на платформі «Вектор»</span></li>
+      </ul>
+    </div>
+    ${reg}
+  </div>`;
+}
+
+function moduleView(c,i){
+  const m=c.modules[i], s=st(c.id);
+  const v=m.video||"";
+  let video;
+  const yt=v && v.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  const gd=v && v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/);
+  const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+  if(yt && framed) video=`<div class="video" style="padding:0"><a class="vplay" href="https://www.youtube.com/watch?v=${yt[1]}" target="_blank" rel="noopener"><i></i>Дивитися відеоурок модуля ${i+1}<em>відкриється на YouTube у новій вкладці</em></a></div>`;
+  else if(yt) video=`<div class="video" style="padding:0"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Відеоурок ${i+1}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+    <p class="small vidhelp">Відео не відкривається? <a href="https://www.youtube.com/watch?v=${yt[1]}" target="_blank" rel="noopener">Відкрити на YouTube</a></p>`;
+  else if(gd) video=`<div class="video" style="padding:0"><iframe src="https://drive.google.com/file/d/${gd[1]}/preview" title="Відеоурок ${i+1}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+    <p class="small vidhelp">Відео не відкривається або нечітке? <a href="https://drive.google.com/file/d/${gd[1]}/view" target="_blank" rel="noopener">Відкрити відео окремо</a> · якість можна змінити кнопкою ⚙ у плеєрі (оберіть 720p).</p>`;
+  else if(v && /\.mp4($|\?)/i.test(v)) video=`<div class="video" style="padding:0;background:#000"><video src="${esc(v)}" controls preload="metadata" playsinline style="width:100%;height:100%"></video></div>`;
+  else if(v) video=`<div class="video"><div><a href="${esc(v)}" target="_blank" rel="noopener">Відкрити відеоурок модуля ${i+1}</a><br><span>відкриється в новій вкладці</span></div></div>`;
+  else video=`<div class="video"><div><b>Відеоурок модуля ${i+1}</b><br><span>Відео з’явиться тут найближчим часом. Поки що працюйте за інструкцією нижче.</span></div></div>`;
+  const taskDone=!!s.task[m.id], final=i===last(c);
+  return `<div class="col">
+    <p class="crumb"><a href="#catalog">Усі курси</a> / <a href="#${c.id}">${esc(c.title)}</a></p>
+    <p class="kicker">Модуль ${i+1} · ${m.h}</p>
+    <h2>${esc(m.title)}</h2>
+    <p class="lead">${esc(m.lead)}</p>
+    ${video}
+    <h3>Покроково</h3>
+    <ol class="steps">${m.steps.map(x=>`<li><div><b>${esc(x[0])}.</b> ${esc(x[1])}</div></li>`).join("")}</ol>
+    ${m.prompt?`<h3>Шаблон запиту</h3><div class="prompt"><pre id="promptText">${esc(m.prompt)}</pre><button class="btn ghost" type="button" id="copyBtn">Скопіювати</button></div>`:""}
+    <p class="tip"><b>Порада.</b> ${esc(m.tip)}</p>
+    <h3>Практичне завдання</h3>
+    <div class="task"><ul>${m.task.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+      <label class="check" for="task-${m.id}"><input type="checkbox" id="task-${m.id}" ${taskDone?"checked":""}> Я виконав(-ла) практичне завдання</label></div>
+    <h3>${final?"Підсумковий тест":"Тест модуля"}</h3>
+    <p class="small" id="qHint"></p>
+    <form class="quiz ${taskDone?"":"locked"}" id="quiz" novalidate></form>
+  </div>`;
+}
+function hint(c,i,on){ document.getElementById("qHint").textContent = on ? `${i===last(c)?c.finalCount:8} питань, прохідний бал ${Math.round(CONFIG.pass*100)}%.` : "Тест відкриється, коли ви позначите практичне завдання."; }
+
+function buildQuiz(c,i){
+  const m=c.modules[i], s=st(c.id), final=i===last(c);
+  const pool = final ? shuffle(Object.values(c.questions).flat()).slice(0,c.finalCount) : shuffle(c.questions[m.id]);
+  const qs = pool.map(q=>{ const order=shuffle(q[1].map((t,k)=>k)); return {t:q[0], opts:order.map(k=>q[1][k]), right:order.indexOf(q[2])}; });
+  const f=document.getElementById("quiz");
+  f.innerHTML = qs.map((q,n)=>`<div class="q"><fieldset><legend>${n+1}. ${esc(q.t)}</legend>${q.opts.map((o,k)=>`<label class="opt" for="q${n}o${k}"><input type="radio" name="q${n}" id="q${n}o${k}" value="${k}"> <span>${esc(o)}</span></label>`).join("")}</fieldset></div>`).join("")
+    + `<p class="err" id="qErr" hidden></p><div class="row"><button class="btn red" type="submit">Перевірити</button></div><div id="qRes"></div>`;
+  f.onsubmit=e=>{
+    e.preventDefault();
+    const ans=qs.map((q,n)=>{const ch=f.querySelector(`input[name=q${n}]:checked`);return ch?+ch.value:null});
+    const miss=ans.filter(a=>a===null).length, err=document.getElementById("qErr");
+    if(miss){err.hidden=false;err.textContent=`Дайте відповідь на всі питання (без відповіді: ${miss}).`;return}
+    err.hidden=true;
+    let ok=0;
+    qs.forEach((q,n)=>{ const right=ans[n]===q.right; if(right) ok++;
+      f.querySelectorAll(`input[name=q${n}]`).forEach(inp=>{ inp.disabled=true; if(+inp.value===ans[n]) inp.closest(".opt").classList.add(right?"right":"wrong"); }); });
+    const score=ok/qs.length, pct=Math.round(score*100), pass=score>=CONFIG.pass;
+    f.querySelector("button[type=submit]").disabled=true;
+    const res=document.getElementById("qRes");
+    if(pass){
+      if(!final){ s.passed[m.id]=pct; save(); send("module", c, {module:i+1, score:pct}); }
+      else { s.final=score; if(!s.code) s.code=makeCode(c); save(); send("final", c, {module:"підсумковий", score:pct, code:s.code}); }
+      const nxt = final ? c.id+"-done" : c.id+"-"+c.modules[i+1].id;
+      res.innerHTML=`<div class="result ok">Тест складено: ${ok} з ${qs.length} (${pct}%).<p>${final?"Вітаємо із завершенням курсу!":"Наступний модуль відкрито."}</p></div>
+        <div class="row"><a class="btn red" href="#${nxt}">${final?"Отримати код завершення":"До модуля "+(i+2)}</a></div>`;
+    } else {
+      res.innerHTML=`<div class="result no">${ok} з ${qs.length} (${pct}%). Потрібно щонайменше ${Math.round(CONFIG.pass*100)}%.<p>Неправильні відповіді позначені червоним. Перегляньте модуль і спробуйте ще раз: питання й варіанти перемішаються.</p></div>
+        <div class="row"><button class="btn ghost" type="button" id="retry">Спробувати ще раз</button></div>`;
+      document.getElementById("retry").onclick=()=>{ buildQuiz(c,i); document.getElementById("quiz").scrollIntoView({behavior:"smooth"}); };
+    }
+    renderRoute(c,m.id);
+    res.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+}
+function makeCode(c){
+  let h=0; const s=(S.user.email+S.user.name+c.id+Date.now());
+  for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0;
+  return c.id.slice(0,2).toUpperCase()+"-"+h.toString(36).toUpperCase().slice(0,6).padStart(6,"0");
+}
+function doneView(c){
+  const s=st(c.id);
+  if(!isDone(c,last(c))) return `<div class="col"><h2>Ще трохи</h2><p>Код завершення з’явиться після підсумкового тесту.</p><a class="btn red" href="#${nextId(c)}">Продовжити навчання</a></div>`;
+  const others=COURSES.filter(x=>x.id!==c.id);
+  return `<div class="col">
+    <p class="crumb"><a href="#catalog">Усі курси</a> / <a href="#${c.id}">${esc(c.title)}</a></p>
+    <p class="kicker">Курс завершено</p>
+    <h2>Вітаємо, ${esc(S.user.name.split(" ")[1]||S.user.name)}!</h2>
+    <p class="lead">Ви пройшли всі модулі й підсумковий тест з результатом ${Math.round(s.final*100)}%.</p>
+    <div class="cert"><p class="small">Ваш код завершення</p><p class="code">${esc(s.code)}</p><p class="small">${esc(S.user.name)} · ${esc(c.title)}</p></div>
+    <h3>Як отримати сертифікат</h3>
+    <ol class="steps">
+      <li><div>Ваші результати вже передані тренеру автоматично.</div></li>
+      <li><div>Протягом 3 робочих днів сертифікат буде сформовано на платформі «Вектор» і він з’явиться у вашому кабінеті.</div></li>
+      <li><div>Якщо сертифіката немає довше, напишіть на <b>${esc(CONFIG.email)}</b> і вкажіть код ${esc(s.code)}.</div></li>
+    </ol>
+    <div class="row"><button class="btn ghost" type="button" id="copyCode">Скопіювати код</button><a class="btn" href="#catalog">Інші курси</a></div>
+    ${others.length?`<p class="small" style="margin-top:20px">Наступні курси: ${others.map(o=>esc(o.title)).join(" · ")}</p>`:""}
+  </div>`;
+}
+
+function parse(){
+  let h=location.hash.slice(1)||"catalog";
+  if(h==="pereglyad-avtora"){ PREVIEW=true; try{localStorage.setItem("ngp-preview","1")}catch(e){} history.replaceState(null,"","#tsyfrovi-m1"); h="tsyfrovi-m1"; }
+  if(h==="vyhid-pereglyadu"){ PREVIEW=false; try{localStorage.removeItem("ngp-preview")}catch(e){} history.replaceState(null,"","#catalog"); h="catalog"; }
+  const c=COURSES.find(x=>h===x.id||h.startsWith(x.id+"-"));
+  if(!c||c.status!=="open") return {view:"catalog"};
+  if(h===c.id) return {c,view:"start"};
+  const rest=h.slice(c.id.length+1);
+  if(rest==="done") return {c,view:"done"};
+  const i=c.modules.findIndex(m=>m.id===rest);
+  if(i<0) return {c,view:"start"};
+  if(!unlocked(c,i)) return {c,view:"start"};
+  return {c,view:"module",i};
+}
+
+function route(){
+  const p=parse(), v=document.getElementById("view");
+  let pb=document.getElementById("pvbar");
+  if(PREVIEW && !pb){ pb=document.createElement("div"); pb.id="pvbar"; pb.style.cssText="position:sticky;top:0;z-index:50;background:#16181d;color:#fff;font:600 14px/1.4 inherit;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;justify-content:center;flex-wrap:wrap"; pb.innerHTML='Режим перегляду автора: усі модулі відкриті, результати не надсилаються. <a href="#vyhid-pereglyadu" style="color:#ff8a85">Вийти</a>'; document.body.prepend(pb); }
+  if(!PREVIEW && pb) pb.remove();
+  setLineColor(p.c); header(p.c); document.body.classList.toggle("in-course", p.view==="module");
+  if(p.view==="catalog"){ v.innerHTML=catalogView(); renderRoute(null); }
+  else if(p.view==="start"){ v.innerHTML=startView(p.c); renderRoute(p.c,"start"); }
+  else if(p.view==="done"){ v.innerHTML=doneView(p.c); renderRoute(p.c,"done"); }
+  else {
+    const c=p.c,i=p.i,m=c.modules[i],s=st(c.id);
+    v.innerHTML=moduleView(c,i); renderRoute(c,m.id); buildQuiz(c,i); hint(c,i,!!s.task[m.id]);
+    const cb=document.getElementById("task-"+m.id);
+    cb.onchange=()=>{ s.task[m.id]=cb.checked; save(); document.getElementById("quiz").classList.toggle("locked",!cb.checked); hint(c,i,cb.checked); };
+    const cp=document.getElementById("copyBtn");
+    if(cp) cp.onclick=()=>copy(document.getElementById("promptText").textContent,cp,"Скопіювати");
+  }
+  const rf=document.getElementById("regForm");
+  if(rf) rf.onsubmit=e=>{ e.preventDefault();
+    const n=document.getElementById("fName").value.trim(), em=document.getElementById("fEmail").value.trim(), sc=document.getElementById("fSchool").value.trim();
+    const er=document.getElementById("fErr");
+    if(n.split(/\s+/).length<2){er.hidden=false;er.textContent="Вкажіть прізвище та ім’я повністю, як у сертифікаті.";return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.hidden=false;er.textContent="Перевірте email: у ньому має бути @ і домен.";return}
+    if(sc.length<3){er.hidden=false;er.textContent="Вкажіть ваш заклад освіти.";return}
+    S.user={name:n,email:em,school:sc}; save(); send("registration", p.c, {});
+    const to="#"+nextId(p.c);
+    if(location.hash===to){ route(); window.scrollTo({top:0,behavior:"smooth"}); } else location.hash=to; };
+  const lo=document.getElementById("logout");
+  if(lo) lo.onclick=()=>{ S={user:null,c:{}}; save(); route(); };
+  const cc=document.getElementById("copyCode");
+  if(cc) cc.onclick=()=>copy(st(p.c.id).code,cc,"Скопіювати код");
+}
+function copy(text,btn,label){
+  const ok=()=>{btn.textContent="Скопійовано";setTimeout(()=>btn.textContent=label,1800)};
+  try{ navigator.clipboard.writeText(text).then(ok,()=>{btn.textContent=text}); }catch(e){ btn.textContent=text; }
+}
+document.getElementById("mail").textContent=CONFIG.email;
+addEventListener("hashchange",()=>{route();document.getElementById("view").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"});});
+route();
+}
+</script>
+</body>
+</html>
