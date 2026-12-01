@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Курси для вчителів</title>
+<title>Цифрові інструменти вчителя</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
 <style>
 /* VOICE: чітка, дружня, як навігація в метро: завжди видно, де ти і що далі
@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--rail);padding-block:20px 30px;font-size:14px;c
 <body>
 
 <header class="wrap top">
-  <a class="brand" href="#catalog"><i></i>Курси підвищення кваліфікації</a>
+  <a class="brand" href="#tsyfrovi"><i></i>Курс підвищення кваліфікації</a>
   <span class="who" id="who"></span>
 </header>
 
@@ -310,13 +310,7 @@ const Q1 = {
 const COURSES = [
   { id:"tsyfrovi", title:"Цифрові інструменти вчителя", color:"#e5322d", hours:15, ects:"0,5", price:250,
     desc:"Інтерактивні вправи, тести, презентації й квести у Wordwall, LearningApps, Canva, Google Forms, Genially та ШІ-помічниках.",
-    status:"open", finalCount:20, modules:M1, questions:Q1 },
-  { id:"shi", title:"ШІ у роботі вчителя: від плану уроку до оцінювання", color:"#2f6fe4", hours:15, ects:"0,5", price:250,
-    desc:"Як готувати плани, завдання різних рівнів і критерії оцінювання з ChatGPT, Gemini та Claude, перевіряти факти й дотримуватися доброчесності.",
-    status:"soon", modules:[], questions:{} },
-  { id:"igry", title:"Навчальні ігри без коду в GDevelop", color:"#1c9a6c", hours:30, ects:"1", price:400,
-    desc:"Створюємо прості навчальні ігри для свого предмета: вікторини, платформери, лабіринти. Без досвіду програмування.",
-    status:"soon", modules:[], questions:{} }
+    status:"open", finalCount:20, modules:M1, questions:Q1 }
 ];
 /* ================== */
 
@@ -374,26 +368,6 @@ function header(c){
   document.getElementById("who").textContent = S.user ? S.user.name : "";
 }
 
-function catalogView(){
-  const mine = S.user ? COURSES.filter(c=>c.status==="open" && doneCount(c)>0) : [];
-  return `<div class="col" style="max-width:none">
-    ${mine.length?`<p class="kicker">Ваші курси</p><div class="mine">${mine.map(c=>`<a class="btn ghost" href="#${nextId(c)}">${esc(c.title)} · ${doneCount(c)} з ${c.modules.length}</a>`).join("")}</div><h3>Усі курси</h3>`:`<p class="kicker">Каталог</p>`}
-    <div class="lines">${COURSES.map(c=>{
-      const n = c.modules.length||5, d = c.status==="open"?doneCount(c):0;
-      const track = Array.from({length:n},(_,k)=>`<s class="${k<d?"d":""}"></s>`).join("<i></i>");
-      return `<article class="ln ${c.status==="soon"?"soon":""}" style="--lc:${c.color}">
-        <div>
-          <span class="tag ${c.status==="open"?"on":""}">${c.status==="open"?"Набір відкрито":"Незабаром"}</span>
-          <h3>${esc(c.title)}</h3>
-          <p>${esc(c.desc)}</p>
-          <div class="meta"><span><b>${c.hours} год</b> / ${c.ects} ЄКТС</span><span><b>${c.price} грн</b></span><span>онлайн, у власному темпі</span></div>
-        </div>
-        <div>${c.status==="open"?`<a class="btn" style="background:${c.color};border-color:${c.color};color:#fff" href="#${c.id}">${d?"Продовжити":"Детальніше"}</a>`:`<span class="small">Готується</span>`}</div>
-        <div class="track" aria-hidden="true"><i style="flex:.4"></i>${track}<i style="flex:.4"></i></div>
-      </article>`}).join("")}</div>
-  </div>`;
-}
-
 function startView(c){
   const passedN=doneCount(c);
   const reg = S.user ? `
@@ -411,10 +385,9 @@ function startView(c){
       <label class="f" for="fSchool">Заклад освіти<input id="fSchool" required placeholder="Назва закладу, населений пункт"></label>
       <p class="err" id="fErr" hidden></p>
       <button class="btn red" type="submit">Почати навчання</button>
-      <p class="small">Реєструєтеся один раз для всіх курсів. Дані потрібні для сертифіката й не передаються третім особам.</p>
+      <p class="small">Дані потрібні для сертифіката й не передаються третім особам.</p>
     </form>`;
-  return `<p class="crumb"><a href="#catalog">Усі курси</a> / ${esc(c.title)}</p>
-  <div class="grid2">
+  return `  <div class="grid2">
     <div class="col">
       <p class="kicker">Як проходить навчання</p>
       <h2>Відео, завдання, тест — і наступна станція</h2>
@@ -448,7 +421,7 @@ function moduleView(c,i){
   else video=`<div class="video"><div><b>Відеоурок модуля ${i+1}</b><br><span>Відео з’явиться тут найближчим часом. Поки що працюйте за інструкцією нижче.</span></div></div>`;
   const taskDone=!!s.task[m.id], final=i===last(c);
   return `<div class="col">
-    <p class="crumb"><a href="#catalog">Усі курси</a> / <a href="#${c.id}">${esc(c.title)}</a></p>
+    <p class="crumb"><a href="#${c.id}">Про курс і реєстрація</a></p>
     <p class="kicker">Модуль ${i+1} · ${m.h}</p>
     <h2>${esc(m.title)}</h2>
     <p class="lead">${esc(m.lead)}</p>
@@ -509,9 +482,8 @@ function makeCode(c){
 function doneView(c){
   const s=st(c.id);
   if(!isDone(c,last(c))) return `<div class="col"><h2>Ще трохи</h2><p>Код завершення з’явиться після підсумкового тесту.</p><a class="btn red" href="#${nextId(c)}">Продовжити навчання</a></div>`;
-  const others=COURSES.filter(x=>x.id!==c.id);
   return `<div class="col">
-    <p class="crumb"><a href="#catalog">Усі курси</a> / <a href="#${c.id}">${esc(c.title)}</a></p>
+    <p class="crumb"><a href="#${c.id}">Про курс і реєстрація</a></p>
     <p class="kicker">Курс завершено</p>
     <h2>Вітаємо, ${esc(S.user.name.split(" ")[1]||S.user.name)}!</h2>
     <p class="lead">Ви пройшли всі модулі й підсумковий тест з результатом ${Math.round(s.final*100)}%.</p>
@@ -522,17 +494,16 @@ function doneView(c){
       <li><div>Протягом 3 робочих днів сертифікат буде сформовано на платформі «Вектор» і він з’явиться у вашому кабінеті.</div></li>
       <li><div>Якщо сертифіката немає довше, напишіть на <b>${esc(CONFIG.email)}</b> і вкажіть код ${esc(s.code)}.</div></li>
     </ol>
-    <div class="row"><button class="btn ghost" type="button" id="copyCode">Скопіювати код</button><a class="btn" href="#catalog">Інші курси</a></div>
-    ${others.length?`<p class="small" style="margin-top:20px">Наступні курси: ${others.map(o=>esc(o.title)).join(" · ")}</p>`:""}
+    <div class="row"><button class="btn ghost" type="button" id="copyCode">Скопіювати код</button><a class="btn" href="#${c.id}">На сторінку курсу</a></div>
   </div>`;
 }
 
 function parse(){
-  let h=location.hash.slice(1)||"catalog";
+  let h=location.hash.slice(1)||"tsyfrovi";
   if(h==="pereglyad-avtora"){ PREVIEW=true; try{localStorage.setItem("ngp-preview","1")}catch(e){} history.replaceState(null,"","#tsyfrovi-m1"); h="tsyfrovi-m1"; }
-  if(h==="vyhid-pereglyadu"){ PREVIEW=false; try{localStorage.removeItem("ngp-preview")}catch(e){} history.replaceState(null,"","#catalog"); h="catalog"; }
+  if(h==="vyhid-pereglyadu"){ PREVIEW=false; try{localStorage.removeItem("ngp-preview")}catch(e){} history.replaceState(null,"","#tsyfrovi"); h="tsyfrovi"; }
   const c=COURSES.find(x=>h===x.id||h.startsWith(x.id+"-"));
-  if(!c||c.status!=="open") return {view:"catalog"};
+  if(!c||c.status!=="open") return {c:COURSES[0],view:"start"};
   if(h===c.id) return {c,view:"start"};
   const rest=h.slice(c.id.length+1);
   if(rest==="done") return {c,view:"done"};
@@ -548,8 +519,7 @@ function route(){
   if(PREVIEW && !pb){ pb=document.createElement("div"); pb.id="pvbar"; pb.style.cssText="position:sticky;top:0;z-index:50;background:#16181d;color:#fff;font:600 14px/1.4 inherit;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;justify-content:center;flex-wrap:wrap"; pb.innerHTML='Режим перегляду автора: усі модулі відкриті, результати не надсилаються. <a href="#vyhid-pereglyadu" style="color:#ff8a85">Вийти</a>'; document.body.prepend(pb); }
   if(!PREVIEW && pb) pb.remove();
   setLineColor(p.c); header(p.c); document.body.classList.toggle("in-course", p.view==="module");
-  if(p.view==="catalog"){ v.innerHTML=catalogView(); renderRoute(null); }
-  else if(p.view==="start"){ v.innerHTML=startView(p.c); renderRoute(p.c,"start"); }
+  if(p.view==="start"){ v.innerHTML=startView(p.c); renderRoute(p.c,"start"); }
   else if(p.view==="done"){ v.innerHTML=doneView(p.c); renderRoute(p.c,"done"); }
   else {
     const c=p.c,i=p.i,m=c.modules[i],s=st(c.id);
