@@ -107,6 +107,7 @@ label.f input{font:16px "Onest",sans-serif;padding:12px 14px;border-radius:10px;
 label.f input:focus{border-color:var(--ink);outline:none}
 .small{font-size:14px;color:var(--muted)}
 .err{color:var(--bad);font-size:14px;font-weight:600}
+.pay{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--card,transparent);margin-top:6px}
 [hidden]{display:none!important}
 .linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .code4{font-size:22px!important;letter-spacing:.4em;text-align:center;max-width:9em}
@@ -205,7 +206,8 @@ footer{border-top:1px solid var(--rail);padding-block:20px 30px;font-size:14px;c
 const CONFIG = {
   sheetUrl: "https://script.google.com/macros/s/AKfycbzeKtH6uZwFpmeTCMLZ5i2u1TO6WvZSTEjGj5EzFSCAikT4OEiZE6Gtc30VEQLZZ3xkgQ/exec",
   email: "tarasdidyk28@gmail.com",
-  pass: 0.7
+  pass: 0.7,
+  pay: false            // true — модулі відкриваються лише після оплати через monobank
 };
 /* ======================== */
 
@@ -338,12 +340,14 @@ function api(payload){
 function applyProgress(c,p){
   const s=st(c.id), L=c.modules.length-1;
   c.modules.forEach((m,i)=>{ if(i<L){ const v=Number(p.modules&&p.modules[i])||0; if(v>=CONFIG.pass*100){ s.passed[m.id]=Math.max(s.passed[m.id]||0,v); s.task[m.id]=true; } } });
+  if(p.paid) s.paid=true;
   if(p.final!=null && Number(p.final)>=CONFIG.pass*100){ const f=Number(p.final)/100; if(s.final===null||f>s.final) s.final=f; s.task[c.modules[L].id]=true; if(p.code) s.code=p.code; }
 }
 
 const last=c=>c.modules.length-1;
 const isDone=(c,i)=>{const s=st(c.id); return i<last(c) ? !!s.passed[c.modules[i].id] : s.final!==null && s.final>=CONFIG.pass;};
-const unlocked=(c,i)=> PREVIEW || (!!S.user && (i===0 || isDone(c,i-1)));
+const paid=c=> !CONFIG.pay || !!st(c.id).paid;
+const unlocked=(c,i)=> PREVIEW || (!!S.user && paid(c) && (i===0 || isDone(c,i-1)));
 const nextId=c=>{ for(let i=0;i<c.modules.length;i++) if(!isDone(c,i)) return c.id+"-"+c.modules[i].id; return c.id+"-done"; };
 const doneCount=c=>c.modules.filter((m,i)=>isDone(c,i)).length;
 
@@ -387,7 +391,13 @@ function startView(c){
       <h3 style="margin-top:0">Ви зареєстровані</h3>
       <p><b>${esc(S.user.name)}</b><br><span class="small">${esc(S.user.email)} · ${esc(S.user.school)}</span></p>
       <p class="small">Пройдено модулів: ${passedN} з ${c.modules.length}. Прогрес зберігається: на іншому пристрої натисніть «Увійти за email».</p>
-      <div class="row"><a class="btn red" href="#${nextId(c)}">${passedN?"Продовжити":"Почати модуль 1"}</a></div>
+      ${paid(c) ? `<div class="row"><a class="btn red" href="#${nextId(c)}">${passedN?"Продовжити":"Почати модуль 1"}</a></div>` : `
+      <div class="pay">
+        <p style="margin:0 0 6px"><b>Залишився один крок — оплата участі: ${c.price} грн</b></p>
+        <p class="small" style="margin:0 0 12px">Оплата карткою, Apple Pay або Google Pay на захищеній сторінці monobank. Одразу після оплати відкриються всі модулі.</p>
+        <div class="row"><button class="btn red" type="button" id="payBtn">Оплатити ${c.price} грн</button><button class="btn ghost" type="button" id="payCheck">Я вже оплатив(-ла)</button></div>
+        <p class="small" id="payMsg" hidden style="margin:10px 0 0"></p>
+      </div>`}
       <p class="small" style="margin-top:14px">Не ви? <button type="button" id="logout" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Вийти</button></p>
     </div>` : `
     <form class="reg" id="regForm" novalidate>
@@ -417,7 +427,7 @@ function startView(c){
       <p class="lead">${esc(c.desc)}</p>
       <ul class="facts">
         <li><b>Обсяг</b><span>${c.hours} годин / ${c.ects} кредиту ЄКТС</span></li>
-        <li><b>Вартість</b><span>${c.price} грн, оплата через платформу «Вектор»</span></li>
+        <li><b>Вартість</b><span>${c.price} грн${CONFIG.pay?", оплата карткою на цьому сайті після реєстрації":""}</span></li>
         <li><b>Формат</b><span>Повністю онлайн, без розкладу і зустрічей</span></li>
         <li><b>Тести</b><span>8 питань після кожного модуля, підсумковий тест на ${c.finalCount} питань. Прохідний бал ${Math.round(CONFIG.pass*100)}%, спроб скільки завгодно</span></li>
         <li><b>Сертифікат</b><span>Після підсумкового тесту, реєструється на платформі «Вектор»</span></li>
@@ -560,7 +570,7 @@ function route(){
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.hidden=false;er.textContent="Перевірте email: у ньому має бути @ і домен.";return}
     if(sc.length<3){er.hidden=false;er.textContent="Вкажіть ваш заклад освіти.";return}
     S.user={name:n,email:em,school:sc}; save(); send("registration", p.c, {});
-    const to="#"+nextId(p.c);
+    const to="#"+(paid(p.c)?nextId(p.c):p.c.id);
     if(location.hash===to){ route(); window.scrollTo({top:0,behavior:"smooth"}); } else location.hash=to; };
   const lf=document.getElementById("loginForm");
   if(lf){
@@ -595,6 +605,25 @@ function route(){
         }).catch(()=>{ busy(false,"Увійти"); fail("Немає зв’язку з сервером. Спробуйте ще раз."); });
       }
     };
+  }
+  const payB=document.getElementById("payBtn");
+  if(payB){
+    const s0=st(p.c.id), pm=document.getElementById("payMsg"), pc=document.getElementById("payCheck");
+    const say=(t,bad)=>{ pm.hidden=false; pm.textContent=t; pm.style.color=bad?"var(--bad)":""; };
+    const check=(quiet)=>{ pc.disabled=true; if(!quiet) say("Перевіряємо оплату…");
+      api({action:"pay_check", email:S.user.email, course:p.c.title}).then(r=>{ pc.disabled=false;
+        if(r.ok&&r.paid){ s0.paid=true; s0.payPending=false; save(); route(); window.scrollTo({top:0,behavior:"smooth"}); }
+        else if(!quiet) say(r.status==="processing"?"Оплата ще обробляється банком. Зачекайте хвилину і натисніть ще раз.":"Оплату поки не знайдено. Якщо ви щойно оплатили, зачекайте хвилину. Якщо гроші списалися, а доступ не відкрився, напишіть на "+CONFIG.email+".");
+      }).catch(()=>{ pc.disabled=false; if(!quiet) say("Немає зв’язку з сервером. Спробуйте ще раз.",true); }); };
+    payB.onclick=()=>{ payB.disabled=true; payB.textContent="Створюємо рахунок…";
+      api({action:"pay_create", email:S.user.email, name:S.user.name, school:S.user.school, course:p.c.title, returnUrl:location.href.split("#")[0]+"#"+p.c.id}).then(r=>{
+        if(r.ok&&r.paid){ s0.paid=true; save(); route(); return; }
+        if(r.ok&&r.pageUrl){ s0.payPending=true; save(); location.href=r.pageUrl; return; }
+        payB.disabled=false; payB.textContent="Оплатити "+p.c.price+" грн";
+        say(r.reason==="not_configured"?"Оплата ще налаштовується. Спробуйте трохи пізніше або напишіть на "+CONFIG.email+".":r.reason==="too_many"?"Забагато спроб. Спробуйте за годину.":"Не вдалося створити рахунок. Спробуйте ще раз.",true);
+      }).catch(()=>{ payB.disabled=false; payB.textContent="Оплатити "+p.c.price+" грн"; say("Немає зв’язку з сервером. Спробуйте ще раз.",true); }); };
+    pc.onclick=()=>check(false);
+    if(s0.payPending) check(true);
   }
   const lo=document.getElementById("logout");
   if(lo) lo.onclick=()=>{ S={user:null,c:{}}; save(); route(); };
