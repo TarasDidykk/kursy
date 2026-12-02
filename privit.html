@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Студія запису: привітання</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#121110;--panel:#1c1a18;--line:#2e2b27;--fg:#f1ece4;--muted:#9b9387;--rec:#ef4444;--acc:#f59e0b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.top b{font-family:"Literata",serif;font-size:18px;font-weight:600;margin-right:8px}
+.top a{color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 10px;text-decoration:none}
+.top a.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 40px;display:grid;gap:14px}
+.prompt{font-family:"Literata",Georgia,serif;font-size:clamp(18px,1.75vw,24px);line-height:1.45;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px;max-height:52vh;overflow:auto;text-align:center}
+.prompt p{margin:0 0 .5em}
+.hintcam{color:var(--muted);font-size:12px;text-align:center;margin-top:-6px}
+.cam{position:relative;width:min(100%,560px);aspect-ratio:16/9;margin:0 auto;background:#000;border-radius:10px;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:600 110px "IBM Plex Mono",monospace;background:rgba(0,0,0,.45);color:#fff}
+.status{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.rec{background:var(--rec);animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.35}}
+.clock{font-size:20px;font-weight:600}
+.meter{width:160px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308 70%,#ef4444)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{font:600 15px "IBM Plex Mono",monospace;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;background:var(--fg);color:var(--bg)}
+.btn.rec{background:var(--rec);color:#fff}.btn.g{background:transparent;color:var(--fg);border:1px solid var(--line)}.btn:disabled{opacity:.4;cursor:default}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin:0}
+.done{background:#14261a;border:1px solid #1f5130;border-radius:10px;padding:14px 16px;text-align:center}
+.done video{width:min(100%,560px);border-radius:8px;margin-top:8px}
+.done a{color:#86efac;font-weight:600}
+</style></head><body>
+<div class="top"><b>Студія запису</b><a href="studio.html#m1">Модулі 1–6</a><a class="on" href="privit.html">Привітання</a></div>
+<div class="wrap">
+ <div class="prompt" id="prompt">
+  <p>Вітаю! Мене звати Тарас, і я радий бачити вас на курсі «Цифрові інструменти вчителя».</p>
+  <p>За ці п'ятнадцять годин ми разом навчимося робити уроки цікавішими. Ви створите інтерактивні вправи у Wordwall і LearningApps, яскраву презентацію в Canva, тест у Google Формах, який сам перевіряє відповіді, урок-квест у Genially. А ще навчимося використовувати штучний інтелект як помічника вчителя.</p>
+  <p>Кожен модуль — це коротке відео, практичне завдання і невеликий тест. Ви навчаєтеся у своєму темпі, коли вам зручно. А в кінці отримаєте сертифікат на платформі «Вектор».</p>
+  <p>Головне — після курсу у вас залишаться не лише знання, а й готові матеріали для власних уроків.</p>
+  <p>Дякую, що обрали цей курс. Почнімо!</p>
+ </div>
+ <p class="hintcam">↑ текст угорі, ближче до камери — так погляд виглядає спрямованим на глядача. Можна гортати колесиком.</p>
+ <div class="cam"><video id="cam" autoplay muted playsinline></video><div class="count" id="count" hidden></div></div>
+ <div class="status"><span class="dot" id="dot"></span><span class="clock" id="clock">0:00</span><span id="st" style="color:var(--muted)">натисни «Увімкнути камеру»</span><div class="meter"><i id="lvl"></i></div></div>
+ <div class="btns"><button class="btn g" id="on">Увімкнути камеру</button><button class="btn rec" id="go" disabled>● Почати запис (пробіл)</button><button class="btn g" id="stop" disabled>Завершити (Esc)</button></div>
+ <p class="hint">Пробіл — старт, ще раз пробіл або Esc — стоп. Після стопу файл збережеться сам. Можна записувати скільки завгодно дублів, надішли найкращий.</p>
+ <div id="result"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null, rec=null, chunks=[], t0=0, timer=null, an=null, buf=null, state="off", take=0;
+async function on(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+  }catch(e){ $("st").textContent="немає доступу до камери або мікрофона — дозволь у адресному рядку і онови сторінку"; return; }
+  $("cam").srcObject=stream; const ac=new AudioContext(); an=ac.createAnalyser(); an.fftSize=1024; ac.createMediaStreamSource(stream).connect(an); buf=new Float32Array(an.fftSize);
+  const s=stream.getVideoTracks()[0].getSettings(); state="ready"; $("st").textContent=`камера ${s.width||"?"}×${s.height||"?"} готова`; $("go").disabled=false; $("on").disabled=true;
+}
+async function start(){
+  if(state!=="ready") return; state="wait"; $("go").disabled=true; $("result").innerHTML="";
+  const c=$("count"); c.hidden=false; for(const n of [3,2,1]){ c.textContent=n; await new Promise(r=>setTimeout(r,800)); } c.hidden=true;
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:160000}:{}); chunks=[];
+  rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; rec.onstop=save; rec.start(1000);
+  t0=Date.now(); state="rec"; $("dot").classList.add("rec"); $("st").textContent="йде запис"; $("stop").disabled=false;
+  $("prompt").scrollTop=0; timer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); $("clock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); },250);
+}
+function stop(){ if(state!=="rec") return; rec.stop(); clearInterval(timer); state="ready"; $("dot").classList.remove("rec"); $("st").textContent="збережено, можна писати ще дубль"; $("stop").disabled=true; $("go").disabled=false; }
+function save(){
+  take++; const type=rec.mimeType||"video/webm", ext=type.includes("mp4")?"mp4":"webm";
+  const blob=new Blob(chunks,{type}), url=URL.createObjectURL(blob), name=`privitannya_dubl${take}.${ext}`;
+  $("result").innerHTML=`<div class="done">Дубль ${take} збережено: <b>${name}</b> (${(blob.size/1048576).toFixed(1)} МБ). Переглянь — якщо подобається, надішли цей файл у чат з Claude.<br><video controls src="${url}"></video><p style="margin:8px 0 0"><a href="${url}" download="${name}">Завантажити ще раз</a></p></div>`;
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+function loop(){ if(an){ an.getFloatTimeDomainData(buf); let p=0; for(const v of buf) p=Math.max(p,Math.abs(v)); $("lvl").style.width=Math.min(100,p*140)+"%"; } requestAnimationFrame(loop); }
+$("on").onclick=on; $("go").onclick=start; $("stop").onclick=stop;
+addEventListener("keydown",e=>{ if(e.key===" "){ e.preventDefault(); state==="rec"?stop():state==="ready"?start():null; } if(e.key==="Escape") stop(); });
+loop();
+</script>
+</body></html>
