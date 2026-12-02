@@ -107,6 +107,9 @@ label.f input{font:16px "Onest",sans-serif;padding:12px 14px;border-radius:10px;
 label.f input:focus{border-color:var(--ink);outline:none}
 .small{font-size:14px;color:var(--muted)}
 .err{color:var(--bad);font-size:14px;font-weight:600}
+[hidden]{display:none!important}
+.linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.code4{font-size:22px!important;letter-spacing:.4em;text-align:center;max-width:9em}
 
 .cert{border:2px solid var(--line);border-radius:16px;padding:24px;text-align:center;margin:20px 0}
 .cert .code{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:.06em;color:var(--line)}
@@ -329,6 +332,15 @@ function send(event, course, extra){
   try{ fetch(CONFIG.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).catch(()=>{}); }catch(e){}
 }
 
+function api(payload){
+  return fetch(CONFIG.sheetUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(r=>r.json());
+}
+function applyProgress(c,p){
+  const s=st(c.id), L=c.modules.length-1;
+  c.modules.forEach((m,i)=>{ if(i<L){ const v=Number(p.modules&&p.modules[i])||0; if(v>=CONFIG.pass*100){ s.passed[m.id]=Math.max(s.passed[m.id]||0,v); s.task[m.id]=true; } } });
+  if(p.final!=null && Number(p.final)>=CONFIG.pass*100){ const f=Number(p.final)/100; if(s.final===null||f>s.final) s.final=f; s.task[c.modules[L].id]=true; if(p.code) s.code=p.code; }
+}
+
 const last=c=>c.modules.length-1;
 const isDone=(c,i)=>{const s=st(c.id); return i<last(c) ? !!s.passed[c.modules[i].id] : s.final!==null && s.final>=CONFIG.pass;};
 const unlocked=(c,i)=> PREVIEW || (!!S.user && (i===0 || isDone(c,i-1)));
@@ -374,9 +386,9 @@ function startView(c){
     <div style="background:var(--soft);border-radius:16px;padding:22px">
       <h3 style="margin-top:0">Ви зареєстровані</h3>
       <p><b>${esc(S.user.name)}</b><br><span class="small">${esc(S.user.email)} · ${esc(S.user.school)}</span></p>
-      <p class="small">Пройдено модулів: ${passedN} з ${c.modules.length}</p>
+      <p class="small">Пройдено модулів: ${passedN} з ${c.modules.length}. Прогрес зберігається: на іншому пристрої натисніть «Увійти за email».</p>
       <div class="row"><a class="btn red" href="#${nextId(c)}">${passedN?"Продовжити":"Почати модуль 1"}</a></div>
-      <p class="small" style="margin-top:14px">Не ви? <button type="button" id="logout" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Змінити дані</button></p>
+      <p class="small" style="margin-top:14px">Не ви? <button type="button" id="logout" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Вийти</button></p>
     </div>` : `
     <form class="reg" id="regForm" novalidate>
       <h3>Реєстрація</h3>
@@ -386,6 +398,17 @@ function startView(c){
       <p class="err" id="fErr" hidden></p>
       <button class="btn red" type="submit">Почати навчання</button>
       <p class="small">Дані потрібні для сертифіката й не передаються третім особам.</p>
+      <p class="small">Уже починали курс на іншому пристрої? <button type="button" class="linkbtn" id="toLogin">Увійти за email</button></p>
+    </form>
+    <form class="reg" id="loginForm" novalidate hidden>
+      <h3>Вхід за email</h3>
+      <p class="small" style="margin:0">Введіть email, з яким реєструвалися. Надішлемо на нього код із 4 цифр, і всі пройдені модулі відкриються на цьому пристрої.</p>
+      <label class="f" for="lEmail">Email<input id="lEmail" type="email" autocomplete="email" required></label>
+      <label class="f" for="lCode" id="lCodeWrap" hidden>Код з листа<input id="lCode" class="code4" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*"></label>
+      <p class="small" id="lMsg" hidden style="margin:0"></p>
+      <p class="err" id="lErr" hidden></p>
+      <button class="btn red" type="submit" id="lBtn">Надіслати код</button>
+      <p class="small"><button type="button" class="linkbtn" id="toReg">Я тут уперше: зареєструватися</button></p>
     </form>`;
   return `  <div class="grid2">
     <div class="col">
@@ -539,6 +562,40 @@ function route(){
     S.user={name:n,email:em,school:sc}; save(); send("registration", p.c, {});
     const to="#"+nextId(p.c);
     if(location.hash===to){ route(); window.scrollTo({top:0,behavior:"smooth"}); } else location.hash=to; };
+  const lf=document.getElementById("loginForm");
+  if(lf){
+    const tl=document.getElementById("toLogin"), tr=document.getElementById("toReg");
+    tl.onclick=()=>{ rf.hidden=true; lf.hidden=false; document.getElementById("lEmail").focus(); };
+    tr.onclick=()=>{ lf.hidden=true; rf.hidden=false; };
+    let step=1;
+    const le=document.getElementById("lEmail"), lc=document.getElementById("lCode"), lb=document.getElementById("lBtn"),
+          er=document.getElementById("lErr"), msg=document.getElementById("lMsg"), cw=document.getElementById("lCodeWrap");
+    const fail=t=>{ er.hidden=false; er.textContent=t; };
+    const busy=(on,t)=>{ lb.disabled=on; lb.textContent=t; };
+    le.oninput=()=>{ if(step===2){ step=1; cw.hidden=true; msg.hidden=true; busy(false,"Надіслати код"); } };
+    lf.onsubmit=e=>{ e.preventDefault(); er.hidden=true;
+      const em=le.value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return fail("Перевірте email: у ньому має бути @ і домен.");
+      if(!CONFIG.sheetUrl) return fail("Вхід тимчасово недоступний.");
+      if(step===1){
+        busy(true,"Надсилаємо код…");
+        api({action:"login_code", email:em, course:p.c.title}).then(r=>{
+          if(r.ok){ step=2; cw.hidden=false; msg.hidden=false; msg.innerHTML=`Код надіслано на <b>${esc(em)}</b>. Лист приходить за хвилину; якщо його немає, перевірте папку «Спам».`; busy(false,"Увійти"); lc.value=""; lc.focus(); }
+          else { busy(false,"Надіслати код"); fail(r.reason==="notfound"?"Цей email не знайдено серед учасників курсу. Перевірте адресу або зареєструйтеся.":r.reason==="too_many"?"Забагато запитів коду. Спробуйте за годину.":"Не вдалося надіслати код. Спробуйте ще раз."); }
+        }).catch(()=>{ busy(false,"Надіслати код"); fail("Немає зв’язку з сервером. Перевірте інтернет і спробуйте ще раз."); });
+      } else {
+        const code=lc.value.trim();
+        if(!/^\d{4}$/.test(code)) return fail("Введіть 4 цифри з листа.");
+        busy(true,"Перевіряємо…");
+        api({action:"login_verify", email:em, code, course:p.c.title}).then(r=>{
+          if(r.ok){ S.user={name:r.user.name,email:r.user.email,school:r.user.school}; applyProgress(p.c,r.progress||{}); save();
+            const to="#"+nextId(p.c); if(location.hash===to){ route(); window.scrollTo({top:0,behavior:"smooth"}); } else location.hash=to; }
+          else if(r.reason==="wrong"){ busy(false,"Увійти"); fail(`Код неправильний.${r.left>0?` Залишилось спроб: ${r.left}.`:""}`); }
+          else { step=1; cw.hidden=true; msg.hidden=true; busy(false,"Надіслати код"); fail("Код застарів. Надішліть новий."); }
+        }).catch(()=>{ busy(false,"Увійти"); fail("Немає зв’язку з сервером. Спробуйте ще раз."); });
+      }
+    };
+  }
   const lo=document.getElementById("logout");
   if(lo) lo.onclick=()=>{ S={user:null,c:{}}; save(); route(); };
   const cc=document.getElementById("copyCode");
