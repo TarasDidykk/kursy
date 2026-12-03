@@ -115,6 +115,14 @@ label.f input:focus{border-color:var(--ink);outline:none}
 .cert{border:2px solid var(--line);border-radius:16px;padding:24px;text-align:center;margin:20px 0}
 .cert .code{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:.06em;color:var(--line)}
 footer{border-top:1px solid var(--rail);padding-block:20px 30px;font-size:14px;color:var(--muted)}
+footer a{color:inherit}
+.doc{max-width:760px;padding-block:10px 40px}
+.doc h1{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:8px 0 6px;text-wrap:balance}
+.doc h2{font-size:19px;margin:28px 0 8px}
+.doc p{line-height:1.65;margin:0 0 10px}
+.doc .req{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:6px 0 0;padding:16px 18px;background:var(--soft);border-radius:12px}
+.doc .req dt{color:var(--muted);font-size:14px}.doc .req dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.doc .req{grid-template-columns:1fr;gap:2px 0}.doc .req dd{margin-bottom:8px}}
 
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:repeat(7,92px)}}
 @media(prefers-reduced-motion:no-preference){.st.done{transition:background .3s,border-color .3s}}
@@ -198,7 +206,7 @@ footer{border-top:1px solid var(--rail);padding-block:20px 30px;font-size:14px;c
 
 <main class="wrap" id="view" tabindex="-1"></main>
 
-<footer class="wrap">ФОП Дідик Тарас Володимирович · <span id="mail"></span></footer>
+<footer class="wrap">ФОП Дідик Тарас Володимирович · <span id="mail"></span> · <a href="#oferta">Публічна оферта та повернення коштів</a></footer>
 
 <script>
 {
@@ -384,6 +392,59 @@ function header(c){
   document.getElementById("who").textContent = S.user ? S.user.name : "";
 }
 
+const FOP={name:"Дідик Тарас Володимирович", ipn:"3585301276", addr:"Україна, 80200, Львівська обл., Шептицький р-н, м. Радехів, вул. Кармелюка, 4",
+  reg:"запис в ЄДР № 2011600000000109535 від 31.08.2026", phone:"+38 (068) 423-23-25", email:"tarasdidyk28@gmail.com", bank:"АТ «Універсал Банк» (monobank)", iban:""};
+function ofertaView(c){
+  return `<article class="doc">
+  <p class="crumb"><a href="#${c.id}">← До курсу</a></p>
+  <h1>Публічний договір (оферта) про надання освітніх послуг</h1>
+  <p class="small">Редакція від 03.12.2026. Розміщено на сторінці курсу «${esc(c.title)}».</p>
+
+  <h2>1. Загальні положення</h2>
+  <p>1.1. Фізична особа-підприємець ${FOP.name} (далі — Виконавець) пропонує будь-якій дієздатній фізичній особі (далі — Слухач) укласти цей договір на умовах, викладених нижче.</p>
+  <p>1.2. Договір є публічною офертою відповідно до статей 633 і 641 Цивільного кодексу України. Акцептом оферти є оплата участі в курсі. З моменту оплати договір вважається укладеним.</p>
+
+  <h2>2. Предмет договору</h2>
+  <p>2.1. Виконавець надає Слухачеві доступ до дистанційного курсу підвищення кваліфікації «${esc(c.title)}» обсягом ${c.hours} годин (${c.ects} кредиту ЄКТС), а Слухач оплачує його.</p>
+  <p>2.2. Курс складається з шести модулів: відеоуроки, практичні завдання і тести. Навчання асинхронне: Слухач проходить модулі у власному темпі.</p>
+  <p>2.3. Після успішного проходження всіх модулів і підсумкового тесту (не менше ${Math.round(CONFIG.pass*100)}% правильних відповідей) Слухач отримує сертифікат, який реєструється на платформі «Вектор».</p>
+
+  <h2>3. Вартість і порядок оплати</h2>
+  <p>3.1. Вартість участі — ${c.price} грн. Виконавець не є платником ПДВ.</p>
+  <p>3.2. Оплата здійснюється банківською карткою, Apple Pay або Google Pay через платіжну сторінку банку, або переказом на рахунок Виконавця.</p>
+  <p>3.3. Доступ до модулів відкривається після надходження оплати.</p>
+
+  <h2>4. Права та обов'язки сторін</h2>
+  <p>4.1. Виконавець зобов'язується надати доступ до матеріалів курсу протягом 12 місяців з дня оплати, відповідати на запитання Слухача електронною поштою, видати сертифікат після виконання умов пункту 2.3.</p>
+  <p>4.2. Слухач зобов'язується вказати достовірні дані (ПІБ, email, заклад освіти) і самостійно виконувати завдання та тести. Не допускається передавати доступ іншим особам і поширювати матеріали курсу без згоди Виконавця.</p>
+
+  <h2>5. Повернення коштів</h2>
+  <p>5.1. Курс є цифровим вмістом, доступ до якого надається одразу після оплати. Оплачуючи, Слухач погоджується на негайне надання доступу і підтверджує, що з моменту відкриття доступу втрачає право на відмову від договору та повернення коштів.</p>
+  <p>5.2. Кошти повертаються лише у таких випадках: повторна (подвійна) або помилкова оплата; неможливість надати доступ до курсу з вини Виконавця.</p>
+  <p>5.3. Для повернення надішліть лист на ${FOP.email} з темою «Повернення коштів», вкажіть ПІБ, email, з яким реєструвалися, дату і суму оплати. Кошти повертаються тим самим способом, яким було здійснено оплату, протягом 7 робочих днів після підтвердження підстав.</p>
+
+  <h2>6. Персональні дані</h2>
+  <p>6.1. Реєструючись, Слухач погоджується на обробку своїх персональних даних (ПІБ, email, заклад освіти, результати тестів) з метою надання послуг і реєстрації сертифіката на платформі «Вектор». Дані не передаються третім особам, крім випадків, передбачених законом.</p>
+
+  <h2>7. Відповідальність і форс-мажор</h2>
+  <p>7.1. Виконавець не відповідає за перебої в роботі сторонніх сервісів (YouTube, Google, банків) і за неможливість навчання через проблеми з обладнанням чи інтернетом Слухача.</p>
+  <p>7.2. Сторони звільняються від відповідальності за невиконання зобов'язань через обставини непереборної сили.</p>
+
+  <h2>8. Строк дії та зміни</h2>
+  <p>8.1. Договір діє до повного виконання сторонами зобов'язань. Виконавець може змінювати умови оферти; зміни не стосуються вже оплачених договорів.</p>
+
+  <h2>9. Реквізити та контакти Виконавця</h2>
+  <dl class="req">
+    <dt>Виконавець</dt><dd>ФОП ${FOP.name}</dd>
+    <dt>РНОКПП</dt><dd>${FOP.ipn}</dd>
+    <dt>Реєстрація</dt><dd>${FOP.reg}</dd>
+    <dt>Адреса</dt><dd>${FOP.addr}</dd>
+    ${FOP.iban?`<dt>Рахунок</dt><dd>${FOP.iban}, ${FOP.bank}</dd>`:""}
+    <dt>Телефон</dt><dd>${FOP.phone}</dd>
+    <dt>Email</dt><dd>${FOP.email}</dd>
+  </dl>
+  </article>`;
+}
 function startView(c){
   const passedN=doneCount(c);
   const reg = S.user ? `
@@ -397,6 +458,7 @@ function startView(c){
         <p class="small" style="margin:0 0 12px">Оплата карткою, Apple Pay або Google Pay на захищеній сторінці monobank. Одразу після оплати відкриються всі модулі.</p>
         <div class="row"><button class="btn red" type="button" id="payBtn">Оплатити ${c.price} грн</button><button class="btn ghost" type="button" id="payCheck">Я вже оплатив(-ла)</button></div>
         <p class="small" id="payMsg" hidden style="margin:10px 0 0"></p>
+        <p class="small" style="margin:10px 0 0">Оплачуючи, ви погоджуєтеся з <a href="#oferta">умовами оферти</a>.</p>
       </div>`}
       <p class="small" style="margin-top:14px">Не ви? <button type="button" id="logout" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Вийти</button></p>
     </div>` : `
@@ -533,6 +595,7 @@ function doneView(c){
 
 function parse(){
   let h=location.hash.slice(1)||"tsyfrovi";
+  if(h==="oferta") return {c:COURSES[0],view:"oferta"};
   if(h==="pereglyad-avtora"){ PREVIEW=true; try{localStorage.setItem("ngp-preview","1")}catch(e){} history.replaceState(null,"","#tsyfrovi-m1"); h="tsyfrovi-m1"; }
   if(h==="vyhid-pereglyadu"){ PREVIEW=false; try{localStorage.removeItem("ngp-preview")}catch(e){} history.replaceState(null,"","#tsyfrovi"); h="tsyfrovi"; }
   const c=COURSES.find(x=>h===x.id||h.startsWith(x.id+"-"));
@@ -554,6 +617,7 @@ function route(){
   setLineColor(p.c); header(p.c); document.body.classList.toggle("in-course", p.view==="module");
   if(p.view==="start"){ v.innerHTML=startView(p.c); renderRoute(p.c,"start"); }
   else if(p.view==="done"){ v.innerHTML=doneView(p.c); renderRoute(p.c,"done"); }
+  else if(p.view==="oferta"){ v.innerHTML=ofertaView(p.c); renderRoute(null); }
   else {
     const c=p.c,i=p.i,m=c.modules[i],s=st(c.id);
     v.innerHTML=moduleView(c,i); renderRoute(c,m.id); buildQuiz(c,i); hint(c,i,!!s.task[m.id]);
